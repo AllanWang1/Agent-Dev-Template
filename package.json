@@ -11,10 +11,12 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run --coverage",
-    "test:rules": "node --test tooling/rules.test.mjs tooling/history.test.mjs",
+    "test:rules": "node --test tooling/rules.test.mjs tooling/history.test.mjs tooling/browser/actions.test.mjs",
     "test:e2e": "playwright test",
     "verify": "npm run typecheck && npm run lint && npm run test:rules && npm test && npm run build",
-    "verify:full": "npm run verify && npm run test:e2e"
+    "verify:full": "npm run verify && npm run test:e2e && npm run test:actions",
+    "mcp:actions": "node tooling/browser/main.mjs",
+    "test:actions": "node --test tooling/browser/smoke.test.mjs"
   },
   "dependencies": {
     "next": "16",
@@ -22,18 +24,21 @@
     "react-dom": "19"
   },
   "devDependencies": {
-    "chrome-devtools-mcp": "1.17.0",
+    "@axe-core/playwright": "4",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@playwright/test": "1",
     "@types/node": "22",
     "@types/react": "19",
     "@types/react-dom": "19",
-    "typescript": "5.9",
+    "@vitest/coverage-v8": "3",
+    "chrome-devtools-mcp": "1.17.0",
     "eslint": "9",
     "eslint-config-next": "16",
+    "playwright": "1.66.1",
+    "prettier": "3",
+    "typescript": "5.9",
     "typescript-eslint": "8",
     "vitest": "3",
-    "@vitest/coverage-v8": "3",
-    "@playwright/test": "1",
-    "@axe-core/playwright": "4",
-    "prettier": "3"
+    "zod": "4.6.7"
   }
 }

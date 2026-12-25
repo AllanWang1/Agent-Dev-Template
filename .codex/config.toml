@@ -3,3 +3,9 @@ command = "npm"
 args = ["--silent", "run", "mcp:chrome"]
 startup_timeout_sec = 30
 tool_timeout_sec = 120
+
+[mcp_servers.browser-actions]
+command = "npm"
+args = ["--silent", "run", "mcp:actions"]
+startup_timeout_sec = 30
+tool_timeout_sec = 60
