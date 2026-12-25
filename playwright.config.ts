@@ -3,10 +3,11 @@ const baseURL = "http://127.0.0.1:3187";
 export default defineConfig({
   testDir: "tests/e2e",
   forbidOnly: true,
+  reporter: [["list"], ["./tooling/history.mjs"]],
   use: {
     baseURL,
-    trace: "retain-on-failure",
-    screenshot: "only-on-failure",
+    trace: "on",
+    screenshot: "on",
     ...(process.env["USE_CHROME"] ? { channel: "chrome" } : {}),
   },
   projects: [

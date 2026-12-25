@@ -8,6 +8,7 @@ const config = [
       ".next/**",
       "coverage/**",
       "test-results/**",
+      "playwright-history/**",
       "playwright-report/**",
       "next-env.d.ts",
     ],
@@ -55,6 +56,7 @@ const config = [
             },
             {
               group: [
+                // Fix later, add in some SQLite functionalities and add the group in here
                 "@/infrastructure/database",
                 "@/infrastructure/database/**",
                 "**/infrastructure/database/**",
@@ -97,6 +99,24 @@ const config = [
           selector:
             "MemberExpression[property.name=/^(skip|only|todo|fixme)$/]",
           message: "Run the complete suite. Remove focused or skipped tests.",
+        },
+      ],
+    },
+  },
+  {
+    files: ["tests/e2e/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@playwright/test",
+              importNames: ["test"],
+              message:
+                "Use tests/fixtures/test to capture browser diagnostics.",
+            },
+          ],
         },
       ],
     },

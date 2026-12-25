@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "../fixtures/test";
 import AxeBuilder from "@axe-core/playwright";
 
 test("updates the plan and recovers from invalid input", async ({ page }) => {

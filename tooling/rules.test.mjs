@@ -4,6 +4,11 @@ import assert from "node:assert/strict";
 const eslint = new ESLint();
 for (const [filePath, code, id] of [
   [
+    "tests/e2e/planner.spec.ts",
+    'import { test } from "@playwright/test";',
+    "no-restricted-imports",
+  ],
+  [
     "src/app/page.tsx",
     "export const x: any = 0",
     "@typescript-eslint/no-explicit-any",

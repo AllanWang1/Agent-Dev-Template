@@ -10,7 +10,7 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run --coverage",
-    "test:rules": "node --test tooling/rules.test.mjs",
+    "test:rules": "node --test tooling/rules.test.mjs tooling/history.test.mjs",
     "test:e2e": "playwright test",
     "verify": "npm run typecheck && npm run lint && npm run test:rules && npm test && npm run build",
     "verify:full": "npm run verify && npm run test:e2e"
