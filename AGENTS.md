@@ -1,11 +1,41 @@
 # Working in this starter
 
-- Describe observable acceptance criteria before implementing. Clarify ambiguities that would materially change behavior.
-- Keep routes thin. Put domain behavior in src/features/<name> and expose it from index.ts. Shared modules cannot depend on app, server or features.
-- For a defect, reproduce it with a failing test first. For a feature, exercise both successful and invalid inputs.
-- Run npm run verify:full before completion. Fix the underlying problem and rerun. Report any missing checks.
-- Preserve assertions, coverage thresholds, type checks, lint settings and CI unless changing them is part of the request. Never suppress failures to get a green run.
-- For UI changes, review the rendered desktop and mobile layouts against the requested behavior.
+Use Node 24. See [README.md](README.md) for setup. Before editing, identify the observable behavior that should change and what must stay the same. Clarify any ambiguity that would change the public contract.
+
+## Where changes belong
+
+- **UI** lives in `src/app/`. Preview calculations locally and use the HTTP API for persistence. In the planner, typing previews a result and only **Save plan** writes a row.
+- **Business rules** live in `src/features/<name>/`. Export the public API from `index.ts`. Keep `src/shared/` independent of app, feature and server modules.
+- **HTTP handlers** live in `src/app/api/**/route.ts`. Validate requests, recompute derived values on the server and delegate database operations to repositories.
+- **SQL queries** belong in `src/server/repositories/`. Bind parameters. Keep SQLite driver imports, connection setup and schema initialization in `src/infrastructure/database/`. See [SQLITE.md](SQLITE.md).
+
+## When work is split between agents
+
+A single agent can implement and test a change. If separate roles are assigned, agree on inputs, outputs, errors and acceptance examples before working independently.
+
+| Role | Editing scope | Responsibility |
+| --- | --- | --- |
+| Implementation | `src/` | Implement the agreed behavior. Report any contract conflict. |
+| Testing | `tests/unit/`, `tests/integration/`, `tests/e2e/` | Derive black-box tests from the requirements before reading the new implementation. Check uncovered branches afterward. |
+| Review | Read-only | Compare the diff and verification evidence with the original request. |
+
+These are working agreements. The template does not enforce per-agent filesystem permissions. Assign changes to shared fixtures, tooling, configuration or CI explicitly. If a test and implementation disagree, resolve the expected behavior against the requirement before changing either. The coordinating agent runs final verification after integrating changes.
+
+## Tests and verification
+
+- For bugs, reproduce the failure first. For features, cover a successful case and a boundary or invalid input.
+- Put pure logic tests in `tests/unit/` and route tests in `tests/integration/`. Follow `plans.test.ts` to isolate SQLite with a temporary `PLANNER_DATA_DIR`. Never use development data for tests.
+- Put browser workflows in `tests/e2e/*.spec.ts`. Import `test` and `expect` from `../fixtures/test`. The fixture records diagnostics. Add assertions for conditions that should fail the test.
+- Pair lint rule changes with allowed and rejected examples in `tooling/rules.test.mjs`. Test reporter changes in `tooling/history.test.mjs` and MCP changes in `tooling/browser/`.
+- Run focused tests while editing. Run `npm run verify:full` before handing off code changes. For documentation-only changes, check references and commands. Never weaken assertions, coverage, lint, types or CI to make a check pass.
+- Report what changed, what passed, and any failed or unavailable checks. For browser failures, inspect `playwright-history/<run>/summary.json` and the associated artifacts. See [DIAGNOSTICS.md](DIAGNOSTICS.md).
+
+## Interactive UI checks
+
+Use synthetic data and the actual local server URL. Exercise the changed workflow and inspect desktop and mobile layouts.
+
+- **browser-actions** uses one tab. Each action returns a UI snapshot and diagnostics. Check `console.issues`, `network.issues`, `network.pending` and `unavailable` even when `ok` is true. Use `observe` for delayed results.
+- **chrome-devtools** uses a separate session. Reproduce the workflow there for screenshots or performance traces. Keep the same page ID during measurement and stop any trace you start. See [CHROME-DEVTOOLS.md](CHROME-DEVTOOLS.md).
 
 <!-- BEGIN:nextjs-agent-rules -->
 
@@ -24,10 +54,3 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
-
-## Interactive browser checks
-
-- For routine UI interactions use the browser-actions MCP server. Every call returns a fixed diagnostic report. Inspect console.issues, network.issues, pending requests and unavailable data even when ok is true. Use observe for delayed results. Start the local app if needed. Use its actual URL and synthetic inputs in the isolated browser. Keep interactions and measurements on the same page ID.
-- Take a snapshot, check the console and network baseline, exercise the changed workflow, then inspect the resulting UI, new console messages and network requests. Check desktop and mobile layouts. Avoid logging credentials, personal data or response bodies.
-- For screenshots and detailed traces reproduce the workflow in chrome-devtools MCP. It uses a separate browser and cannot see browser-actions history. When investigating performance, use a production build. Start performance_start_trace with reload=false and autoStop=false, perform one interaction and wait for its visible result. Always call performance_stop_trace afterward. Report measurements and units returned by the tools and flag missing metrics. Avoid attributing a page-wide metric to one action without supporting evidence.
-- These checks supplement npm run verify:full. Report if the server or browser is unavailable. See CHROME-DEVTOOLS.md for setup and an example.
