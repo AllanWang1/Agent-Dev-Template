@@ -110,7 +110,7 @@ export class Monitor {
     }
   }
   async run(action, perform) {
-    // Events that arrived after the previous report remain visible on the next call.
+    // WHY: Events that arrived after the previous report remain visible on the next call.
     const report = this.current;
     report.action = action;
     report.carriedOver = {

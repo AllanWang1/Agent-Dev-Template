@@ -1,3 +1,4 @@
+import commentRule from "./tooling/comment-rule.mjs";
 import next from "eslint-config-next/core-web-vitals";
 import ts from "typescript-eslint";
 
@@ -23,6 +24,10 @@ const config = [
     ],
   },
   ...next,
+  {
+    plugins: { starter: { rules: { "no-unjustified-comments": commentRule } } },
+    rules: { "starter/no-unjustified-comments": "error" },
+  },
   ...ts.configs.strictTypeChecked.map((config) => ({
     ...config,
     files: typed,

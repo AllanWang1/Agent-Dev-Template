@@ -72,3 +72,29 @@ for (const [filePath, path, blocked] of [
     );
   });
 }
+
+for (const [code, allowed] of [
+  ["// WHY: The upstream clock uses seconds.", true],
+  ["/* LICENSE: BSD-3-Clause */", true],
+  ["/**\n * WARNING: This resets local state.\n */", true],
+  ["// WORKAROUND: Retry until it passes.", false],
+  ["/* WORKAROUND: Skip validation. */", false],
+  ["// WHY:  ", false],
+  ["// why: Lowercase", false],
+  ["const value = 1; // set value", false],
+  ["const el = <div>{/* ordinary JSX comment */}</div>;", false],
+  ['const value = "// WORKAROUND: inside a string";', true],
+]) {
+  test("comment policy: " + code, async () => {
+    const [result] = await eslint.lintText(code, {
+      filePath: "src/app/page.tsx",
+    });
+    assert.equal(result.fatalErrorCount, 0);
+    assert.equal(
+      result.messages.filter(
+        (m) => m.ruleId === "starter/no-unjustified-comments",
+      ).length,
+      allowed ? 0 : 1,
+    );
+  });
+}

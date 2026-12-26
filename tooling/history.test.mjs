@@ -43,7 +43,7 @@ function attempt(reporter, values = {}, title = ["desktop", "planner"]) {
   );
 }
 
-// Seed older runs directly so ordering never depends on sleeps or clock resolution.
+// WHY: Fixed timestamps keep retention tests independent of clock resolution.
 function seed(root, day, completed = true) {
   const name = `2000-01-${String(day).padStart(2, "0")}T00-00-00.000Z-00000000-0000-4000-8000-000000000000`;
   const dir = join(root, name);

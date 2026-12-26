@@ -2,6 +2,8 @@
 
 Use Node 24. See [README.md](README.md) for setup. Before editing, identify the observable behavior that should change and what must stay the same. Clarify any ambiguity that would change the public contract.
 
+Prefer self-documenting code. Use comments very sparingly, only for legal notices (`LICENSE:`), non-obvious reasoning (`WHY:`) or hazards (`WARNING:`). Address root causes. Workarounds and comments explaining workarounds are discouraged.
+
 ## Where changes belong
 
 - **UI** lives in `src/app/`. Preview calculations locally and use the HTTP API for persistence. In the planner, typing previews a result and only **Save plan** writes a row.
