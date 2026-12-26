@@ -65,3 +65,22 @@ strong {
   height: 22px;
   border-radius: 4px;
 }
+button {
+  margin-top: 16px;
+  width: 100%;
+  background: #163a33;
+  color: white;
+  border: none;
+  padding: 14px;
+  border-radius: 14px;
+  font: inherit;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+li {
+  padding: 8px 0;
+  border-bottom: 1px solid #bbc7be;
+}

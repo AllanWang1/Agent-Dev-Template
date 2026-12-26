@@ -1,4 +1,5 @@
 "use client";
+import { History } from "./History";
 import { formatMinutes } from "@/shared/format";
 
 import { useState } from "react";
@@ -25,7 +26,9 @@ export default function Home() {
           max="480"
           step="1"
           value={value}
-          onChange={(event) => { setValue(event.target.value); }}
+          onChange={(event) => {
+            setValue(event.target.value);
+          }}
         />
         <output htmlFor="minutes">
           {count === null ? (
@@ -47,6 +50,7 @@ export default function Home() {
           </small>
         )}
       </section>
+      <History minutes={count === null ? null : minutes} />
     </main>
   );
 }

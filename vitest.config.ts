@@ -10,6 +10,8 @@ export default defineConfig({
       include: [
         "src/features/**/*.ts",
         "src/shared/**/*.ts",
+        "src/server/**/*.ts",
+        "src/infrastructure/**/*.ts",
         "src/app/**/route.ts",
       ],
       thresholds: { lines: 90, branches: 90, functions: 90, statements: 90 },

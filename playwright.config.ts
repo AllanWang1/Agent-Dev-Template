@@ -15,6 +15,7 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["Pixel 5"] } },
   ],
   webServer: {
+    env: { PLANNER_DATA_DIR: ".data/e2e" },
     command: "npm run start -- --hostname 127.0.0.1 --port 3187",
     url: baseURL,
   },

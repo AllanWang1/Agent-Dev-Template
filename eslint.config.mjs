@@ -2,6 +2,15 @@ import next from "eslint-config-next/core-web-vitals";
 import ts from "typescript-eslint";
 
 const typed = ["src/**/*.{ts,tsx}", "tests/**/*.ts", "*.config.ts"];
+const featureInternals = {
+  group: ["@/features/*/**", "**/features/*/**"],
+  message: "Import the feature public index instead of its internals.",
+};
+const databaseZone = {
+  target: "./src",
+  from: "./src/infrastructure/database",
+  message: "Use a server repository instead of accessing SQLite directly.",
+};
 const config = [
   {
     ignores: [
@@ -45,40 +54,45 @@ const config = [
     files: ["src/**/*.{ts,tsx}"],
     rules: {
       "import/no-cycle": "error",
+      "no-restricted-imports": ["error", { patterns: [featureInternals] }],
+    },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/infrastructure/database/**"],
+    rules: {
       "no-restricted-imports": [
         "error",
         {
-          patterns: [
+          paths: [
             {
-              group: ["@/features/*/**", "**/features/*/**"],
-              message:
-                "Import the feature public index instead of its internals.",
-            },
-            {
-              group: [
-                // Fix later, add in some SQLite functionalities and add the group in here
-                "@/infrastructure/database",
-                "@/infrastructure/database/**",
-                "**/infrastructure/database/**",
-              ],
-              message: "Access data through a server repository.",
+              name: "node:sqlite",
+              message: "Open SQLite only inside src/infrastructure/database.",
             },
           ],
+          patterns: [featureInternals],
         },
       ],
     },
   },
   {
-    files: ["src/server/repositories/**/*.ts"],
-    rules: { "no-restricted-imports": "off" },
-  },
-  {
-    files: ["src/shared/**/*.{ts,tsx}"],
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: [
+      "src/infrastructure/database/**",
+      "src/server/repositories/**",
+      "src/app/api/**",
+    ],
     rules: {
       "import/no-restricted-paths": [
         "error",
         {
           zones: [
+            databaseZone,
+            {
+              target: ["./src/app", "./src/features"],
+              from: "./src/server/repositories",
+              message: "Client code should use /api/plans.",
+            },
             {
               target: "./src/shared",
               from: ["./src/app", "./src/features", "./src/server"],
@@ -88,6 +102,12 @@ const config = [
           ],
         },
       ],
+    },
+  },
+  {
+    files: ["src/app/api/**/*.{ts,tsx}"],
+    rules: {
+      "import/no-restricted-paths": ["error", { zones: [databaseZone] }],
     },
   },
   {

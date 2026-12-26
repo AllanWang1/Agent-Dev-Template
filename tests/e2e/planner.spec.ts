@@ -25,3 +25,25 @@ test("passes automated accessibility checks", async ({ page }) => {
   await page.goto("/");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
+
+test("persists a saved plan across a reload", async ({ page }, info) => {
+  const minutes = info.project.name === "mobile" ? 77 : 81;
+  await page.goto("/");
+  const input = page.getByLabel("Task length in minutes");
+  const save = page.getByRole("button", { name: "Save plan" });
+  await input.fill("0");
+  await expect(save).toBeDisabled();
+  await input.fill(String(minutes));
+  const saved = page.waitForResponse(
+    (r) => r.url().endsWith("/api/plans") && r.request().method() === "POST",
+  );
+  await save.click();
+  expect((await saved).status()).toBe(201);
+  await page.reload();
+  await expect(
+    page
+      .getByRole("listitem")
+      .filter({ hasText: String(minutes) + " min · 4 blocks" })
+      .first(),
+  ).toBeVisible();
+});
